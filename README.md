@@ -7,8 +7,9 @@
 [English](README.md) · [Español](README.es.md) · [License: MIT](LICENSE)
 
 ```text
-/youtube-to-doc https://www.youtube.com/watch?v=abc123def45
-/youtube-to-doc https://www.youtube.com/playlist?list=PLxxxxxxxx
+/youtube-to-doc https://www.youtube.com/watch?v=JYEOL63z2uI
+/youtube-to-doc https://www.youtube.com/watch?v=JYEOL63z2uI https://www.youtube.com/watch?v=Hme1ezxmvUY https://www.youtube.com/watch?v=VtTTsowFovk
+/youtube-to-doc https://www.youtube.com/playlist?list=PLPu5qT0kkOU0
 /youtube-to-doc <url> --lang=en --format=docx
 /youtube-to-doc --help
 ```
@@ -16,7 +17,8 @@
 ## What you get
 
 - **One document from many sources**: several video URLs, video IDs, or a whole playlist —
-  analyzed together and merged into a single coherent document.
+  analyzed together and merged into a single coherent document. The videos do **not** need to
+  belong to the same playlist (e.g. the three separate classes of one course).
 - **Spanish by default**, even when the video is in another language. Optional
   `--lang=<code>` for any other output language.
 - **PDF by default**, optional `--format=docx` (via [pandoc]).
@@ -128,11 +130,15 @@ equivalent — and invoke it with the same arguments shown below. OpenCode itsel
 Examples:
 
 ```text
-/youtube-to-doc https://youtu.be/dQw4w9WgXcQ
-/youtube-to-doc https://youtu.be/aaa111bbb22 https://youtu.be/ccc333ddd44
+# A single video
+/youtube-to-doc https://www.youtube.com/watch?v=JYEOL63z2uI
+# Three separate videos of one course (not in a playlist) — analyzed together
+/youtube-to-doc https://www.youtube.com/watch?v=JYEOL63z2uI https://www.youtube.com/watch?v=Hme1ezxmvUY https://www.youtube.com/watch?v=VtTTsowFovk
+# A whole playlist
 /youtube-to-doc https://www.youtube.com/playlist?list=PLPu5qT0kkOU0
-/youtube-to-doc dQw4w9WgXcQ --lang=en
-/youtube-to-doc https://www.youtube.com/watch?v=dQw4w9WgXcQ --format=docx
+# Other output language or format (a bare 11-character video ID also works)
+/youtube-to-doc JYEOL63z2uI --lang=en
+/youtube-to-doc https://www.youtube.com/watch?v=JYEOL63z2uI --format=docx
 /youtube-to-doc --help
 ```
 

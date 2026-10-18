@@ -32,8 +32,10 @@ Parsing rules:
 1. If the arguments are empty or contain `--help`/`-h` → print `references/help.md` and stop.
    With empty arguments, additionally ask which video/playlist to use.
 2. Accept both `--lang=en` and `--lang en` forms; unknown flags → warn and show help.
-3. Non-flag arguments are sources. Validate: extract video IDs (`[\w-]{11}`) and
-   `list=` playlist parameters; if nothing valid remains → show help and stop.
+3. Non-flag arguments are sources: full URLs (video or playlist), `youtu.be` short links,
+   `list=` playlist parameters, or bare video IDs — tokens that are **exactly 11
+   characters** from `[A-Za-z0-9_-]`. Warn about and ignore anything else; if no valid
+   source remains → show help and stop.
 4. If the user gave a plain video ID, expand it to `https://www.youtube.com/watch?v=<id>`.
 
 ## Non-negotiables
