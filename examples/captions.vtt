@@ -1,0 +1,26 @@
+WEBVTT
+Kind: captions
+Language: es
+
+00:00:00.000 --> 00:00:03.000
+<c>Bienvenidos</c> al vídeo
+
+00:00:02.500 --> 00:00:05.000
+Bienvenidos al vídeo de prueba
+
+00:00:04.500 --> 00:00:07.000
+de prueba con múltiples cues
+
+00:00:06.500 --> 00:00:09.000
+con múltiples cues móviles
+
+00:00:08.500 --> 00:00:11.000
+móviles que se solapan
+
+00:00:10.500 --> 00:00:13.000
+y una frase nueva aparte
+
+NOTE esto es un comentario y debe ignorarse
+
+00:00:14.000 --> 00:00:17.000
+La última línea del fichero

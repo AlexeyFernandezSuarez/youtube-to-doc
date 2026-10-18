@@ -1,0 +1,53 @@
+<!-- ============================ PART I ============================ -->
+<section class="sec" id="p1">
+  <h1 class="part"><span class="ts">Parte I &middot; V&iacute;deo 1 &middot; 01/10/2026 &middot; 3 min</span>Parte I &mdash; V&iacute;deo de ejemplo</h1>
+  <p class="lead">Documento de prueba del pipeline: comprueba portada autom&aacute;tica, &iacute;ndice
+  con n&uacute;meros de p&aacute;gina reales, capturas, cajas de comando, tablas y cajas EXTRA.</p>
+</section>
+
+<section class="sec" id="s1">
+  <h1 class="doc"><span class="ts">Secci&oacute;n 1 &middot; 00:00 del V&iacute;deo 1</span>1. Primera secci&oacute;n: sintaxis b&aacute;sica</h1>
+
+  <p>P&aacute;rrafo de ejemplo con <strong>negrita</strong>, <em>cursiva</em>, <code>inline code</code>
+  y un <a href="https://example.com">enlace</a>.</p>
+
+  <h3>Captura incrustada</h3>
+  {{IMG:sample.jpg|Captura de ejemplo a 1280&times;720 con el pie en espa&ntilde;ol}}
+
+  <h3>Cajas de comando</h3>
+  [[C:yt-dlp --version§Comprueba la versi&oacute;n instalada de yt-dlp, el descargador usado por el pipeline.]]
+  [[S:/compact§Reduce el contexto de la sesi&oacute;n resumiendo lo anterior§Se invoca escribiendo /compact en la terminal del agente.]]
+  [[K:Ctrl + P§Abre la paleta de comandos con todas las acciones disponibles.]]
+
+  <h3>Listas y c&oacute;digo</h3>
+  <ul>
+    <li>Primer elemento de la lista.</li>
+    <li>Segundo elemento con <code>--flag</code> opcional.</li>
+  </ul>
+  <pre class="code">ffmpeg -ss 00:12:35.500 -i video.mp4 -frames:v 1 \
+  -vf "scale=1280:720:flags=lanczos" shots/v1_001235.jpg</pre>
+</section>
+
+<section class="sec" id="s2">
+  <h1 class="doc"><span class="ts">Secci&oacute;n 2 &middot; 00:45 del V&iacute;deo 1</span>2. Segunda secci&oacute;n: elementos de apoyo</h1>
+
+  <div class="tbl-wrap"><table>
+    <thead><tr><th style="width:30%">Elemento</th><th>Para qu&eacute; sirve</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Tabla</strong></td><td>Comparar opciones o resumir datos.</td></tr>
+      <tr><td><strong>Callout</strong></td><td>Informaci&oacute;n destacada (azul, rojo o verde).</td></tr>
+      <tr><td><strong>EXTRA</strong></td><td>Contenido t&eacute;cnico fuera del tema principal del v&iacute;deo.</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="callout blue"><div class="ic">&#128161;</div>
+  <div><p><strong>Callout azul:</strong> nota informativa de apoyo.</p></div></div>
+
+  <div class="tip">Caja gris neutra para consejos cortos.</div>
+
+  <div class="quote"><p>Cita textual breve del ponente sobre el tema t&eacute;cnico.</p></div>
+
+  [[EXTRA:Alternativa con Python§Fuera del tema central del v&iacute;deo, el ponente menciona que la misma idea se aplica con la librer&iacute;a est&aacute;ndar de Python, sin dependencias extra.]]
+
+  <p class="small">Texto fino de cierre de la secci&oacute;n.</p>
+</section>

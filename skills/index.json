@@ -1,0 +1,16 @@
+{
+  "skills": [
+    {
+      "name": "youtube-to-doc",
+      "version": "1",
+      "files": [
+        "SKILL.md",
+        "references/help.md",
+        "references/workflow.md",
+        "references/content-rules.md",
+        "references/markup.md",
+        "scripts/build.py"
+      ]
+    }
+  ]
+}

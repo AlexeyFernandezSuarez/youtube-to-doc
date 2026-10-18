@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# OS / editor
+.DS_Store
+Thumbs.db
+
+# Runtime artifacts (scratch builds live in the OS temp dir, but be safe)
+/work/
+/subs/
+/shots/
+/thumbs/
+/parts/
+/transcripts/
+/manifest.json
+/transcript*.txt
+/*.pass1.html
+/*.pass1.pdf
+
+# Outputs of the example build (keep the fixture image, ignore real shots + outputs)
+/examples/shots/*
+!/examples/shots/sample.jpg
+/examples/YTD_Example.html
+/examples/YTD_Example.pass1.html
+/examples/YTD_Example.pass1.pdf
+/examples/YTD_Example.pdf
+/examples/YTD_Example.docx

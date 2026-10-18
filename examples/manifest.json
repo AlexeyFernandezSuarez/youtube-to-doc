@@ -1,0 +1,25 @@
+{
+  "title": "youtube-to-doc — Example Document",
+  "subtitle": "Smoke-test document built from the examples folder of the repository",
+  "language": "es",
+  "output": "YTD_Example",
+  "kicker": "Example · youtube-to-doc · 1 video",
+  "sources": [
+    {
+      "title": "Example video: prueba de sintaxis",
+      "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "channel": "Example Channel",
+      "date": "01/10/2026",
+      "duration": "3:33",
+      "views": "1.234 visualizaciones"
+    }
+  ],
+  "extra_meta": [
+    ["Autor", "youtube-to-doc contributors"],
+    ["Contenido", "1 parte + 1 apéndice · ejemplos de toda la sintaxis"]
+  ],
+  "cover_image": "sample.jpg",
+  "cover_caption": "Screenshot de ejemplo generado por el pipeline",
+  "shots_dir": "shots",
+  "parts": ["p1.html", "p2.html"]
+}
