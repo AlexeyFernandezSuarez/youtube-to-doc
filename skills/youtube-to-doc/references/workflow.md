@@ -54,6 +54,13 @@ yt-dlp --skip-download --write-subs --write-auto-subs \
   -o "subs/%(id)s.%(ext)s" "<URL>"
 ```
 
+Do not request `--sub-langs ".*"`: it also matches the `live_chat` track (a gigantic JSON
+on long streams, often not in VTT) and every machine translation; the download can abort
+with errors before writing anything. Ask for real language codes only (`es.*,en.*` is
+usually enough; prefer the source-language track). Likewise, translated tracks (`tlang`)
+can hit `HTTP 429` — the source-language file downloads first and is all the pipeline
+needs.
+
 **Transcript** — clean rolling/cumulative caption cues into one line per text advance:
 
 ```bash
@@ -104,6 +111,27 @@ yt-dlp -f "bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b" --merge-output-format mp4 \
 yt-dlp --download-sections "*00:12:30-00:12:45" --force-keyframes-at-cuts \
   -o "clip.mp4" "<URL>"
 ```
+
+**Troubleshooting — `HTTP Error 403: Forbidden` (or a download that hangs) on the video
+data**: YouTube is blocking the player client yt-dlp picked. As of late 2026, `web`,
+`web_embedded`, `mweb` and `ios` require a GVS PO token (they list formats but the data
+URLs are rejected or stall), `tv`/`tv_embedded` answer «The page needs to be reloaded»,
+and the default client selection can silently pick any of them. Force the `android`
+client, which needs no token:
+
+```bash
+yt-dlp --extractor-args "youtube:player_client=android" -f 18 -o "video.mp4" "<URL>"
+```
+
+- It works, but the android client tops out at **640×360 progressive** (format 18, audio
+  included — fine for frames; upscaling to 1280×720 with the lanczos filter below keeps
+  slides legible). Higher DASH formats are SABR-only and get skipped.
+- If true 720p+ matters, install the `bgutil-ytdlp-pot-provider` plugin
+  (`pip install bgutil-ytdlp-pot-provider` plus its HTTP server on port 4416 via
+  deno/node or Docker) — it mints PO tokens and sometimes unblocks other clients, but it
+  may still 403. Give it one attempt, then fall back to `android` and move on.
+- Subtitles and thumbnails are NOT affected by this: they download fine with the default
+  clients, so a first metadata/subtitle pass can succeed even when the video pass 403s.
 
 Extract frames at 1280×720 with the standard sharpening filter:
 
