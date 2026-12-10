@@ -34,6 +34,9 @@
   video's main topic appear in a pale **💡 EXTRA** box.
 - **Output always in the system Downloads folder** (Windows known folder / `~/Downloads`),
   resolved automatically — you are never asked where to save.
+- **No temp garbage**: the scratch folder (video, audio, frames, transcripts, intermediate
+  HTML — easily several GB) is deleted once the document is delivered, and leftovers from
+  interrupted runs are swept too.
 - **`--help`**: the command answers with full usage and examples, then stops.
 
 ## Requirements
@@ -170,7 +173,7 @@ Details: [`skills/youtube-to-doc/references/content-rules.md`](skills/youtube-to
 
 ## How it works
 
-The skill drives a 7-phase pipeline (`references/workflow.md`):
+The skill drives an 8-phase pipeline (`references/workflow.md`):
 
 1. **Resolve sources** — playlist entries + per-video metadata via `yt-dlp`.
 2. **Transcripts** — subtitles (`--write-subs --write-auto-subs`), cleaned to timestamped
@@ -182,6 +185,8 @@ The skill drives a 7-phase pipeline (`references/workflow.md`):
    (`{{IMG:}}`, `[[C:]]`, `[[S:]]`, `[[K:]]`, `[[EXTRA:]]`).
 6. **Build** — `scripts/build.py` renders cover + TOC automatically and prints stats.
 7. **Verify** — TOC 100 % resolved, no unexpanded markers, plausible page/image counts.
+8. **Cleanup** — the scratch folder is deleted (`build.py cleanup`) and old `ytd_*` leftovers
+   from previous runs are swept (`cleanup --stale --days 1`).
 
 `scripts/build.py` is standalone (stdlib + pypdf):
 
@@ -189,8 +194,13 @@ The skill drives a 7-phase pipeline (`references/workflow.md`):
 python scripts/build.py build --manifest manifest.json [--format pdf|docx] [--lang es]
 python scripts/build.py transcript captions.vtt          # .vtt/.srt → [MM:SS] text
 python scripts/build.py verify document.pdf              # pages · images · size
+python scripts/build.py cleanup <scratch-dir>            # delete this run's temp files
+python scripts/build.py cleanup --stale --days 1         # sweep old leftovers
 python scripts/build.py --help
 ```
+
+`cleanup` only touches directories inside the OS temp folder and prints the space freed;
+`--dry-run` lists without deleting, `--force` overrides the safety checks.
 
 Environment overrides (advanced/testing): `YTD_CHROME` (browser path), `YTD_PANDOC`
 (pandoc path), `YTD_OUT_DIR` (output dir — **defaults to Downloads; don't change it in

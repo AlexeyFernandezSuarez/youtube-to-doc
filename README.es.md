@@ -36,6 +36,9 @@
   tema principal aparecen en una caja pálida **💡 EXTRA**.
 - **La salida siempre va a la carpeta de descargas** del sistema (carpeta conocida de
   Windows / `~/Downloads`), resuelta automáticamente — nunca te preguntan dónde guardar.
+- **Sin basura temporal**: la carpeta de trabajo (vídeo, audio, fotogramas, transcripciones,
+  HTML intermedio — varios GB con facilidad) se borra al entregar el documento, y también se
+  limpian los restos de ejecuciones interrumpidas.
 - **`--help`**: el comando responde con el uso completo y ejemplos, y se detiene.
 
 ## Requisitos
@@ -180,7 +183,7 @@ Detalles: [`skills/youtube-to-doc/references/content-rules.md`](skills/youtube-t
 
 ## Cómo funciona
 
-El skill dirige un pipeline de 7 fases (`references/workflow.md`):
+El skill dirige un pipeline de 8 fases (`references/workflow.md`):
 
 1. **Resolver fuentes** — entradas de playlist + metadatos por vídeo con `yt-dlp`.
 2. **Transcripciones** — subtítulos (`--write-subs --write-auto-subs`) limpiados a líneas
@@ -196,6 +199,8 @@ El skill dirige un pipeline de 7 fases (`references/workflow.md`):
    estadísticas.
 7. **Verificar** — índice 100 % resuelto, ningún marcador sin expandir, cifras de páginas e
    imágenes verosímiles.
+8. **Limpiar** — se borra la carpeta de trabajo (`build.py cleanup`) y se barren los restos
+   `ytd_*` de ejecuciones anteriores (`cleanup --stale --days 1`).
 
 `scripts/build.py` es autónomo (solo stdlib + pypdf):
 
@@ -203,8 +208,13 @@ El skill dirige un pipeline de 7 fases (`references/workflow.md`):
 python scripts/build.py build --manifest manifest.json [--format pdf|docx] [--lang es]
 python scripts/build.py transcript captions.vtt          # .vtt/.srt → texto [MM:SS]
 python scripts/build.py verify documento.pdf             # páginas · imágenes · tamaño
+python scripts/build.py cleanup <carpeta-de-trabajo>     # borra los temporales de la sesión
+python scripts/build.py cleanup --stale --days 1         # barre restos antiguos
 python scripts/build.py --help
 ```
+
+`cleanup` solo actúa dentro de la carpeta temporal del sistema e imprime el espacio liberado;
+`--dry-run` lista sin borrar y `--force` salta las comprobaciones de seguridad.
 
 Variables de entorno (avanzado/pruebas): `YTD_CHROME` (ruta del navegador), `YTD_PANDOC`
 (ruta de pandoc), `YTD_OUT_DIR` (carpeta de salida — **por defecto es Descargas; no la

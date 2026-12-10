@@ -5,6 +5,10 @@ PowerShell (yt-dlp and ffmpeg ship as `.exe`; Python is `python`). Run everythin
 **scratch directory** under the OS temp folder (e.g. `mktemp -d` on macOS/Linux, `$TEMP\ytd_<id>`
 on Windows) — never from the user's repo unless they asked for it.
 
+That scratch directory holds transcripts, the downloaded video, frames and the generated HTML:
+often **several GB**. It exists only for this run, so it is deleted in **Phase 8** once the
+document is delivered. Delete it, don't leave it behind.
+
 ## Phase 0 — Dependencies
 
 Check once, silently, and only report what is actually missing:
@@ -248,6 +252,46 @@ Checklist before reporting to the user:
 - [ ] No promotional content anywhere (search the parts for prices, coupon codes, "enroll",
       "matrícula", "cupón", "descuento" before building — remove matches that slipped in).
 - [ ] Final file lives in the OS Downloads folder.
+- [ ] Scratch directory removed (Phase 8).
 
 Report: full path, format, language, pages, number of screenshots and sections — 3–5 lines.
 Do not paste HTML or large logs into the reply.
+
+## Phase 8 — Cleanup (always)
+
+The scratch directory is garbage once the document is in Downloads: transcripts, the source
+video, the frames, the intermediate HTML. Delete it before you reply, unless the build failed
+and you still need it, or the user asked to keep the material.
+
+```bash
+python "<SKILL_DIR>/scripts/build.py" cleanup "<SCRATCH_DIR>"
+```
+
+The command refuses paths outside the OS temp folder, refuses to delete the temp folder
+itself, and prints how much space it freed. Add `--force` only if you deliberately put the
+scratch dir somewhere else; `--dry-run` lists without deleting.
+
+**Old leftovers**: previous runs that crashed or were interrupted leave `ytd_*` directories
+behind (easily 3–7 GB over time, enough to fill a disk and break the next download). Sweep
+them once per run, keeping anything from the last day so an in-flight session is not touched:
+
+```bash
+python "<SKILL_DIR>/scripts/build.py" cleanup --stale --days 1
+```
+
+Rules:
+
+- Clean **after** the document is built, verified and written to Downloads — never before.
+- Never delete anything outside the temp folder and never touch the user's files.
+- If the run failed or the user wants the material (transcripts, frames, parts), skip the
+  cleanup and say so in the reply.
+- Mention the cleanup in the final report only if something notable happened (disk space
+  recovered, or it was skipped and why).
+
+Troubleshooting:
+
+| Message | Fix |
+| --- | --- |
+| `cleanup: … is outside the temp folder` | Use `--force` only for a scratch dir you created elsewhere. |
+| `cleanup: could not fully remove …` | A file is still open (video player, editor, Chrome). Close it and run again, or `--stale` next time. |
+| `cleanup: … does not look like a scratch directory` | Wrong path: the folder has no `manifest.json`/`transcript.txt` and is not named `ytd_*`. |

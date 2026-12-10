@@ -30,6 +30,8 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
+import time
 import unicodedata
 import html as htmlmod
 from pathlib import Path
@@ -748,6 +750,135 @@ def cmd_verify(args):
     print("pdf: %d bytes | pages: %d | images: %d" % (fp.stat().st_size, pages, images))
 
 
+# ----------------------------------------------------------------- cmd: cleanup
+SCRATCH_PREFIXES = ("ytd_", "ytd-")
+SCRATCH_MARKERS = ("manifest.json", "transcript.txt", "meta.json")
+
+
+def scratch_roots():
+    """Folders where scratch directories may live (never anywhere else)."""
+    roots = []
+    extra = os.environ.get("YTD_SCRATCH_ROOT")
+    if extra:
+        roots.append(Path(extra).expanduser())
+    roots.append(Path(tempfile.gettempdir()))
+    return roots
+
+
+def is_inside(path, root):
+    try:
+        path.resolve().relative_to(root.resolve())
+        return True
+    except (ValueError, OSError):
+        return False
+
+
+def looks_like_scratch(p):
+    if p.is_file():
+        return p.name.lower().startswith(SCRATCH_PREFIXES) and p.suffix.lower() in (".json", ".txt", ".log")
+    if not p.is_dir():
+        return False
+    if p.name.lower().startswith(SCRATCH_PREFIXES):
+        return True
+    return any((p / m).is_file() for m in SCRATCH_MARKERS)
+
+
+def tree_size(p):
+    total = 0
+    for root, _dirs, files in os.walk(p, onerror=lambda e: None):
+        for f in files:
+            try:
+                total += (Path(root) / f).stat().st_size
+            except OSError:
+                pass
+    return total
+
+
+def human_size(n):
+    for unit in ("B", "KB", "MB", "GB"):
+        if n < 1024 or unit == "GB":
+            return "%.0f %s" % (n, unit) if unit == "B" else "%.1f %s" % (n, unit)
+        n /= 1024.0
+
+
+def _rmtree(path):
+    def on_error(func, p, exc):
+        try:  # Windows keeps read-only files around
+            os.chmod(p, 0o700)
+            func(p)
+        except OSError:
+            pass
+    shutil.rmtree(path, onerror=on_error)
+
+
+def cmd_cleanup(args):
+    """Delete the scratch directory of a finished run (or stale leftovers)."""
+    if args.stale:
+        cutoff = time.time() - (args.days * 86400)
+        removed, freed = [], 0
+        for root in scratch_roots():
+            if not root.is_dir():
+                continue
+            for p in sorted(root.iterdir()):
+                try:
+                    if not looks_like_scratch(p):
+                        continue
+                    if p.resolve() == root.resolve():
+                        continue
+                    if p.stat().st_mtime > cutoff:
+                        continue
+                except OSError:
+                    continue
+                size = tree_size(p)
+                if args.dry_run:
+                    removed.append(p)
+                    freed += size
+                    continue
+                if p.is_dir():
+                    _rmtree(p)
+                else:
+                    try:
+                        p.unlink()
+                    except OSError:
+                        continue
+                if not p.exists():
+                    removed.append(p)
+                    freed += size
+        verb = "would remove" if args.dry_run else "removed"
+        for p in removed:
+            print("%s: %s" % (verb, p))
+        print("cleanup: %s %d scratch dir(s), %s freed"
+              % (verb, len(removed), human_size(freed)))
+        return
+
+    if not args.path:
+        raise SystemExit("cleanup needs a path (or --stale to sweep old runs)")
+    target = Path(args.path).expanduser()
+    if not target.exists():
+        print("cleanup: nothing to do, %s does not exist" % target)
+        return
+    if not target.is_dir():
+        raise SystemExit("cleanup: %s is not a directory" % target)
+    root = next((r for r in scratch_roots() if is_inside(target, r)), None)
+    if root is None and not args.force:
+        raise SystemExit(
+            "cleanup: %s is outside the temp folder (%s). Pass --force if you really "
+            "mean it." % (target, ", ".join(str(r) for r in scratch_roots())))
+    if target.resolve() in {r.resolve() for r in scratch_roots()}:
+        raise SystemExit("cleanup: refusing to delete the whole temp folder")
+    if not looks_like_scratch(target) and not args.force:
+        raise SystemExit("cleanup: %s does not look like a youtube-to-doc scratch "
+                         "directory. Pass --force to delete it anyway." % target)
+    size = tree_size(target)
+    if args.dry_run:
+        print("cleanup: would remove %s (%s)" % (target, human_size(size)))
+        return
+    _rmtree(target)
+    if target.exists():
+        raise SystemExit("cleanup: could not fully remove %s (a file may be open)" % target)
+    print("cleanup: removed %s (%s freed)" % (target, human_size(size)))
+
+
 # ----------------------------------------------------------------------- main ---
 def main():
     ap = argparse.ArgumentParser(
@@ -771,6 +902,17 @@ def main():
     v = sub.add_parser("verify", help="report size/pages/images of a generated document")
     v.add_argument("file", help="path to the .pdf or .docx")
 
+    c = sub.add_parser("cleanup", help="delete a scratch directory (or old leftovers)")
+    c.add_argument("path", nargs="?", default=None,
+                   help="scratch directory to delete (omitted with --stale)")
+    c.add_argument("--stale", action="store_true",
+                   help="sweep old youtube-to-doc scratch dirs in the temp folder")
+    c.add_argument("--days", type=float, default=1.0,
+                   help="with --stale: only dirs untouched for N days (default 1)")
+    c.add_argument("--dry-run", action="store_true", help="list without deleting")
+    c.add_argument("--force", action="store_true",
+                   help="delete even outside the temp folder / unmarked dirs")
+
     args = ap.parse_args()
     if args.cmd == "build":
         cmd_build(args)
@@ -778,6 +920,8 @@ def main():
         cmd_transcript(args)
     elif args.cmd == "verify":
         cmd_verify(args)
+    elif args.cmd == "cleanup":
+        cmd_cleanup(args)
     else:
         ap.print_help()
 

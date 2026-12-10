@@ -2,7 +2,7 @@
   "skills": [
     {
       "name": "youtube-to-doc",
-      "version": "1",
+      "version": "2",
       "files": [
         "SKILL.md",
         "references/help.md",

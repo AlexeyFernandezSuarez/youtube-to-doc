@@ -50,3 +50,9 @@ What the document contains:
 
 Requirements: yt-dlp, ffmpeg, Python 3.10+ with pypdf, Chrome/Chromium/Edge.
 Optional: pandoc (only for --format docx).
+
+Temporary files:
+  Transcripts, video, audio, frames and intermediate HTML live in a scratch
+  folder inside the OS temp directory and are deleted automatically once the
+  document is saved. Leftovers from interrupted runs are swept too. Nothing
+  is left behind in the temp folder and nothing is written outside Downloads.

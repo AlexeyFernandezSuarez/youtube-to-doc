@@ -56,6 +56,10 @@ Parsing rules:
   auto-captions with `[DUDOSO]` (or `[UNVERIFIED]` in non-Spanish output). Screenshots must
   match their captions — verify a sample visually before shipping.
 - **Attribution**: the generated cover lists the source URL(s), title, channel and date.
+- **Leave no garbage**: the scratch directory (video, audio, frames, transcripts, intermediate
+  HTML — often several GB) is deleted with `scripts/build.py cleanup` once the document is in
+  Downloads, together with old `ytd_*` leftovers from previous runs. Full policy:
+  `references/workflow.md` → Phase 8.
 
 ## Files in this skill
 
@@ -85,6 +89,8 @@ Paths are relative to this skill's base directory (shown when the skill loads).
    `python scripts/build.py build --manifest manifest.json [--format …] [--lang …]`.
 7. **Verify** — builder output must show `unresolved []` and no unexpanded markers; then
    report the final path in Downloads.
+8. **Cleanup** — delete the scratch directory with `python scripts/build.py cleanup <dir>` and
+   sweep old leftovers with `cleanup --stale --days 1`. Never leave GBs of temp files behind.
 
 Detailed commands for every step: `references/workflow.md`.
 
