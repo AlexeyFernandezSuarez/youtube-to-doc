@@ -1,5 +1,5 @@
 ---
-name: YouTube to Doc
+name: youtube-to-doc
 description: Generate a polished PDF (default) or DOCX study document from one or more YouTube videos or a playlist. Output is in Spanish by default regardless of the video language, always saved to the system Downloads folder, with real page numbers in the table of contents, screenshots, every command explained, commercial promotions removed and off-topic technical tips marked as EXTRA. Use when the user asks for a PDF/notes/doc/notes-from-video from YouTube (e.g. "pdf de este video", "documenta esta playlist", "youtube to pdf").
 license: MIT
 compatibility: OpenCode V2, Claude Code, and other Agent Skills (SKILL.md) compatible harnesses
